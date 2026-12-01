@@ -470,7 +470,17 @@ function renderListados() {
     await renderRConfig(rConfig, refresh);
 
     try {
-      if (state.view === 'dfm') state.rows = await readDfm(period.value, from.value, to.value, search.value.trim());
+      if (state.view === 'dfm') {
+        // Avoid unbounded, expensive reads of every billing period when
+        // Listados first opens. A DFM search with no dates still works.
+        if (!search.value.trim() && !period.value && !from.value && !to.value) {
+          if (request !== state.request) return;
+          setStatus(status, 'Escribe un DFM o selecciona fechas o periodo para consultar la facturación. No hay límite temporal al buscar un DFM.', 'muted');
+          showRows();
+          return;
+        }
+        state.rows = await readDfm(period.value, from.value, to.value, search.value.trim());
+      }
       else if (state.view === 'r') state.rows = await readR(from.value, to.value);
       else if (state.view === 'paradas') state.rows = await readParadas(from.value, to.value);
       else state.rows = await read24h(from.value, to.value);

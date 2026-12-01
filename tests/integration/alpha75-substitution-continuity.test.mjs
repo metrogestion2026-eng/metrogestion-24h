@@ -127,7 +127,7 @@ async function assertPanelOwner(page, pair, destination = true) {
 async function assertListados(page, pair, facts) {
   await page.locator('[data-alpha75-listados]').click();
   await page.getByPlaceholder('DFM, R, matrícula, parada, INC…').waitFor();
-  await page.locator('.a7524-listados').getByText(/^\d+ registros? cargados?\.$/).waitFor();
+  await page.locator('.a7524-listados').getByText(/Escribe un DFM o selecciona fechas o periodo/).waitFor();
   const query = page.getByPlaceholder('DFM, R, matrícula, parada, INC…');
   await query.fill(pair.dfm);
   await query.press('Enter');
