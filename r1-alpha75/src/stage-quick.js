@@ -1,5 +1,5 @@
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { openHotelEditor } from './hotel-editor.js?v=75.26-taller-hitos-001';
+import { openHotelEditor } from './hotel-editor.js?v=75.27-tipo-recuperacion-001';
 import { usesWorkshopMilestones, workshopMilestoneAction } from './workshop-milestones.js?v=75.26-taller-hitos-001';
 
 const CONFIRM_WINDOW_MS = 5000;

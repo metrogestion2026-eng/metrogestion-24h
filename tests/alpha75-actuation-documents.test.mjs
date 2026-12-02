@@ -24,10 +24,10 @@ test('el resumen documental abre todos los archivos sin desplegar las T', async 
 });
 
 test('la publicación conserva el visor documental y rompe la caché de Hotel', async () => {
-  assert.equal((await read('r1-alpha75/VERSION')).trim(), 'r1.0.0-alpha.75.26');
+  assert.equal((await read('r1-alpha75/VERSION')).trim(), 'r1.0.0-alpha.75.27');
   assert.equal((await read('r1-alpha76/VERSION')).trim(), 'r1.0.0-alpha.76.10-hf4');
   assert.match(await read('r1-alpha75/index.html'), /hotel-documents\.css\?v=actuation-documents-001/);
   assert.match(await read('r1-alpha75/src/hotel-card.js'), /hotel-documents\.js\?v=actuation-documents-001/);
-  assert.match(await read('r1-alpha75/src/hotel-native.js'), /hotel-card\.js\?v=75\.26-taller-hitos-001/);
-  assert.match(await read('r1-alpha75/src/boot75.js'), /hotel-native\.js\?v=75\.26-taller-hitos-001/);
+  assert.match(await read('r1-alpha75/src/hotel-native.js'), /hotel-card\.js\?v=75\.27-tipo-recuperacion-001/);
+  assert.match(await read('r1-alpha75/src/boot75.js'), /hotel-native\.js\?v=75\.27-tipo-recuperacion-001/);
 });

@@ -16,8 +16,8 @@ try {
 }
 
 const preloadFiles = [
-  './hotel-editor-stages.js?v=75.26-taller-hitos-001',
-  './hotel-create.js?v=75.26-taller-hitos-001',
+  './hotel-editor-stages.js?v=75.27-tipo-recuperacion-001',
+  './hotel-create.js?v=75.27-tipo-recuperacion-001',
   '../../r1-alpha29/src/app.js',
   '../../r1-alpha30/src/app.js',
   '../../r1-alpha31/src/app.js',
@@ -35,8 +35,8 @@ await Promise.all(preloadFiles.map(async path => {
   }
 }));
 
-await import('./app.js?v=75.26');
+await import('./app.js?v=75.27');
 await import('./h73-register-device.js?v=73.3');
-await import('./hotel-native.js?v=75.26-taller-hitos-001');
-await import('./history-native.js?v=75.26-taller-hitos-001');
-await import('./panel-native-hf23.js?v=75.26-taller-hitos-001');
+await import('./hotel-native.js?v=75.27-tipo-recuperacion-001');
+await import('./history-native.js?v=75.27-tipo-recuperacion-001');
+await import('./panel-native-hf23.js?v=75.27-tipo-recuperacion-001');

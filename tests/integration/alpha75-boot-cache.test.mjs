@@ -39,7 +39,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
     await t.test('cold boot loads the published graph and retains the login boundary', async () => {
       await page.goto(server.origin + ENTRY);
       await awaitBoot(page);
-      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.26');
+      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.27');
       assert.equal(await page.locator('#login-view').isVisible(), true);
       assert.equal(await page.locator('#app-view').isVisible(), false);
       assert.equal(await page.locator('[data-alpha34-24h]').count(), 1);
@@ -48,11 +48,11 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         assert.ok(server.calls.some(call => call.path === `/r1-alpha75/src/${file}` && call.query === '?v=75.25-paradas-002'), file);
       }
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-native.js'
-        && call.query === '?v=75.26-taller-hitos-001'), 'Hotel loads the corrected owner and lifecycle');
+        && call.query === '?v=75.27-tipo-recuperacion-001'), 'Hotel loads the corrected owner and lifecycle');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/history-native.js'
-        && call.query === '?v=75.26-taller-hitos-001'), 'history-native.js');
+        && call.query === '?v=75.27-tipo-recuperacion-001'), 'history-native.js');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/panel-native-hf23.js'
-        && call.query === '?v=75.26-taller-hitos-001'), 'panel-native-hf23.js');
+        && call.query === '?v=75.27-tipo-recuperacion-001'), 'panel-native-hf23.js');
       assert.ok((await page.evaluate(() => globalThis.__BOOT_AUTH_CALLS__)).includes('getSession'));
       assert.deepEqual(errors, []);
     });
@@ -145,7 +145,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         editorPage.setDefaultTimeout(10000);
         editorPage.on('pageerror', error => errors.push(error.message));
         await editorPage.goto(server.origin + '/__boot/prime');
-        const previousUrl = HOTEL_EDITOR + '?v=75.25-paradas-002';
+        const previousUrl = HOTEL_EDITOR + '?v=75.26-taller-hitos-001';
         server.controls.oldEditor = true;
         const old = await editorPage.evaluate(async url => (await fetch(url, { cache: 'reload' })).text(), previousUrl);
         assert.match(old, /__BOOT_STALE_EDITOR__/);
@@ -158,7 +158,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         await awaitBoot(editorPage);
         assert.equal(await editorPage.evaluate(() => globalThis.__BOOT_STALE_EDITOR__), undefined);
         const loaded = server.calls.filter(call => call.path === HOTEL_EDITOR).slice(before);
-        assert.ok(loaded.some(call => call.query === '?v=75.26-taller-hitos-001'
+        assert.ok(loaded.some(call => call.query === '?v=75.27-tipo-recuperacion-001'
           && call.sha256 === server.currentEditorSha256 && call.bodyEndedAt),
         'The candidate must retrieve the exact corrected editor through its new graph');
         assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-editor-timestamps.js'
