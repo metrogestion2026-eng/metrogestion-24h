@@ -34,13 +34,14 @@ export async function recoveryInventory(client, dfm, reserve) {
 /** Creates synthetic, explicit decisions, not an implicit continuity transfer.
  * The normal case has a new workshop PA with its own replacement assignment;
  * the open assistance has no replacement. Recovery is seeded first so later
- * explicit tasks do not require the automatic recovery generator.
+ * explicit tasks do not require the automatic recovery generator. autoRecovery
+ * leaves creation to that generator when the first other stage is inserted.
  * samePa is a separate manual/legacy scenario: the test explicitly selects the
  * existing blank modality that requires recovery. It is NOT the default
  * reserva_en_reparacion modality produced by a new 24H replacement.
  */
 export async function seedRecoveryScenario(client, {
-  tag, pendingReserve = '', samePa = false,
+  tag, pendingReserve = '', samePa = false, autoRecovery = false,
 } = {}) {
   assert.match(tag || '', /^[A-Z0-9_-]{3,24}$/);
   const dfm = `REC-${tag}`;
@@ -77,7 +78,7 @@ export async function seedRecoveryScenario(client, {
   const applicable = await one(client,
     'SELECT app_private.modalidad_hotel_requiere_recuperacion($1) AS value', [targetId]);
   assert.equal(applicable.value, true, 'The seeded case must already require recovery');
-  const recovery = (await one(client, `INSERT INTO public.etapas_hotel
+  const explicitRecovery = autoRecovery ? null : (await one(client, `INSERT INTO public.etapas_hotel
     (registro_hotel_id,nombre,posicion,estado,tipo_etapa,accion_sistema,observaciones,creado_por,modificado_por)
     VALUES($1,'Recuperar ruta y liberar reserva',90,'pendiente','otro','recuperar_y_liberar',
       'Decisión explícita sintética de recuperación',$2,$2) RETURNING to_jsonb(etapas_hotel) AS value`, [targetId, FIXTURE_ACTOR])).value;
@@ -87,6 +88,8 @@ export async function seedRecoveryScenario(client, {
       'Lugar manual sintético','La recuperación no realiza este trámite','2026-10-29 09:15 Europe/Madrid',$2,$2)
     RETURNING to_jsonb(etapas_hotel) AS value`, [targetId, FIXTURE_ACTOR])).value;
   const before = await recoveryInventory(client, dfm, reserve);
+  const recovery = explicitRecovery || before.t.find(row => row.registro_hotel_id === targetId
+    && row.accion_sistema === 'recuperar_y_liberar' && !row.cancelado);
   assert.equal(before.activaciones[0].estado, 'abierta');
   assert.equal(before.reserva.estado, 'ocupada');
   return { tag, dfm, reserve, registration, request, activation, targetId, recovery, other, samePa, before };

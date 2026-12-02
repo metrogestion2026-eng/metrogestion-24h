@@ -33,6 +33,24 @@ function displayType(catalogue, value) {
   return item?.nombre || String(value || '');
 }
 
+function createStageTypeField(detail, stage, markDirty, onOperationalChange) {
+  if (stage.accion_sistema === 'recuperar_y_liberar') {
+    // Mostrar el tipo real incluso en fichas antiguas sin modificar su valor guardado.
+    return fieldLabel('Tipo de T', element('input', {
+      type: 'text', readonly: '', value: 'Recuperar ruta y liberar reserva',
+    }));
+  }
+  return createEditableCatalogueField('Tipo de T', detail.catalogos.tipos_etapa || [], stage.tipo_etapa || '', {
+    placeholder: 'Elige un tipo de T o escribe uno nuevo',
+    hint: 'Los tipos especiales conservan sus movimientos; un tipo nuevo se trata como informativo.',
+    onChange: (item, typed) => {
+      stage.tipo_etapa = item?.codigo || String(typed ?? '').trim();
+      markDirty();
+      onOperationalChange?.();
+    }
+  }).field;
+}
+
 function createEditableWorkType(detail, work, markDirty, onLabelChanged) {
   const catalogue = detail.catalogos.tipos_trabajo || [];
   return createEditableCatalogueField('Tipo', catalogue, work.tipo_trabajo, {
@@ -296,16 +314,8 @@ export function renderStagesSection(detail, markDirty, onOperationalChange, {
       });
       stageStateEditor.field.dataset.validationKey = `stage:${stage.client_key || stage.id || stage.posicion}:estado`;
       const stageState = stageStateEditor.input;
-      const stageTypeEditor = createEditableCatalogueField('Tipo de T', detail.catalogos.tipos_etapa || [], stage.tipo_etapa || '', {
-        placeholder: 'Elige un tipo de T o escribe uno nuevo',
-        hint: 'Los tipos especiales conservan sus movimientos; un tipo nuevo se trata como informativo.',
-        onChange: (item, typed) => {
-          stage.tipo_etapa = item?.codigo || String(typed ?? '').trim();
-          markDirty();
-          onOperationalChange?.();
-        }
-      });
-      stageTypeEditor.field.dataset.validationKey = `stage:${stage.client_key || stage.id || stage.posicion}:tipo_etapa`;
+      const stageTypeField = createStageTypeField(detail, stage, markDirty, onOperationalChange);
+      stageTypeField.dataset.validationKey = `stage:${stage.client_key || stage.id || stage.posicion}:tipo_etapa`;
       let centerEditor;
       const workshopEditor = createWorkshopEditor(detail, stage, markDirty, () => centerEditor?.rebuildForWorkshop());
       centerEditor = createCenterEditor(detail, stage, markDirty);
@@ -347,7 +357,7 @@ export function renderStagesSection(detail, markDirty, onOperationalChange, {
         fieldLabel('Nombre de la T', name),
         fieldLabel('Posición', position),
         stageStateEditor.field,
-        stageTypeEditor.field,
+        stageTypeField,
         workshopEditor.field,
         centerEditor.field,
         fieldLabel('Lugar / referencia', stagePlace),

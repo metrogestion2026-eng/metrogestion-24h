@@ -245,6 +245,18 @@ test('Editor completo de Hotel → cadena SQL real, continuidad y fechas precisa
       await page.setViewportSize({ width: 1440, height: 1000 });
     });
 
+    await t.test('Tipo de T de recuperación automático incluso en una ficha anterior al cambio', async () => {
+      const { dialog, detail } = await openEditor(page, normal.destination.id);
+      const recovery = detail.etapas.find(stage => stage.id === normal.recovery.id);
+      assert.equal(recovery.tipo_etapa, 'otro');
+      await expandStages(dialog);
+      const stage = dialog.locator('.editor-stage-card').filter({ hasText: recovery.nombre });
+      const field = stage.getByLabel('Tipo de T', { exact: true });
+      assert.equal(await field.inputValue(), 'Recuperar ruta y liberar reserva');
+      assert.equal(await field.isEditable(), false);
+      assert.equal(await entryCard(dialog, normal).getByRole('combobox', { name: 'Tipo de T' }).isEditable(), true);
+    });
+
     await t.test('origen cedido: añadir anotación con todas las T y doble clic conserva hechos, destino y sustituto', async () => {
       const before = await protectedContinuityFacts(independent, normal);
       assert.equal(before.manual.length, 2, 'Both PAs must have their own persisted manual daily rate');

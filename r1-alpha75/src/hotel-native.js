@@ -4,8 +4,8 @@ import { invalidateSubstitutionBilling } from './substitution-billing-hf2.js?v=7
 import { loadEditableHotelRecords } from './hotel-editable-records.js?v=75.23-hf24';
 import { clear, element, notice } from '../../r1-alpha17/src/dom.js';
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { openHotelCreate } from './hotel-create.js?v=75.26-taller-hitos-001';
-import { openHotelEditor } from './hotel-editor.js?v=75.26-taller-hitos-001';
+import { openHotelCreate } from './hotel-create.js?v=75.27-tipo-recuperacion-001';
+import { openHotelEditor } from './hotel-editor.js?v=75.27-tipo-recuperacion-001';
 import { requestId } from '../../r1-alpha17/src/modules/hotel-editor-utils.js';
 import { loadDocumentsForGroups } from '../../r1-alpha67/src/hotel-documents.js';
 import {
@@ -15,7 +15,7 @@ import {
   metric,
   formatBoardDate,
 } from '../../r1-alpha53/src/hotel-utils.js?v=75.2';
-import { renderHotelCard } from './hotel-card.js?v=75.26-taller-hitos-001';
+import { renderHotelCard } from './hotel-card.js?v=75.27-tipo-recuperacion-001';
 import { openSubstitutionContinuity } from './substitution-continuity.js?v=75.25-continuidad-001';
 
 ensureNativeHotelStyle();
