@@ -42,6 +42,12 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
       assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.27');
       assert.equal(await page.locator('#login-view').isVisible(), true);
       assert.equal(await page.locator('#app-view').isVisible(), false);
+      // A private mobility Site must not load before an authorized module is opened.
+      assert.equal(await page.locator('#mobility-panel').isVisible(), false);
+      assert.equal(await page.locator('#mobility-panel iframe').count(), 0);
+      assert.equal(await page.locator('#mobility-link').getAttribute('href'),
+        'https://metroges-centro-movilidad.upcnocturno.chatgpt.site');
+      assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/movilidad.js'));
       assert.equal(await page.locator('[data-alpha34-24h]').count(), 1);
       assert.equal(await page.evaluate(() => globalThis.__BOOT_STALE_WIZARD__), undefined);
       for (const file of ['assistance-situation.js', 'assistance-completion.js']) {
