@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Metrogestión">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://aemoouldgguyjsxrfuwo.supabase.co wss://aemoouldgguyjsxrfuwo.supabase.co; img-src 'self' data: blob: https://aemoouldgguyjsxrfuwo.supabase.co; font-src 'self'; frame-src 'self' https://metroges-centro-movilidad.upcnocturno.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://aemoouldgguyjsxrfuwo.supabase.co wss://aemoouldgguyjsxrfuwo.supabase.co; img-src 'self' data: blob: https://aemoouldgguyjsxrfuwo.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; upgrade-insecure-requests">
   <title>Metrogestión</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../r1-alpha22/icon-metrogestion.svg">
@@ -41,9 +41,6 @@
   <link rel="stylesheet" href="../r1-alpha67/hotel-dates-billing.css">
   <style>
     .app-header{align-items:center;gap:18px}.brand-wrap{display:flex;align-items:center;gap:14px;min-width:0}.brand-symbol{display:block;width:72px;height:72px;object-fit:contain;border-radius:16px;background:#fff;padding:5px;box-sizing:border-box;flex:0 0 auto}.brand-copy{min-width:0}.brand-copy .eyebrow{margin:0 0 2px}.brand-copy h1{margin:0;line-height:1.05}.login-brand{display:flex;justify-content:center;margin:0 auto 18px}.login-logo{display:block;width:min(100%,320px);height:auto;object-fit:contain}.hotel-card-badges .hotel-status-badge{min-height:38px;padding:7px 14px;color:#0c4a6e;background:#dbeafe;border:2px solid #38bdf8;font-size:15px;font-weight:900;box-shadow:0 2px 5px rgba(3,105,161,.14)}@media(max-width:640px){.app-header{gap:10px}.brand-wrap{gap:9px}.brand-symbol{width:54px;height:54px;border-radius:12px;padding:4px}.brand-copy h1{font-size:1.55rem}.brand-copy .eyebrow{font-size:.72rem}.login-logo{width:min(100%,280px)}.hotel-card-badges .hotel-status-badge{min-height:42px;padding:8px 15px;font-size:16px}}
-    .mobility-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
-    .mobility-toolbar h2 { margin:0; }
-    .mobility-frame { display:block; width:100%; min-height:420px; height:75vh; border:1px solid #d5e0e9; border-radius:12px; background:white; }
   </style>
 </head>
 <body>
@@ -82,16 +79,14 @@
       </div>
       <nav id="module-nav" class="module-nav"></nav>
       <section id="module-content" class="module-content"></section>
-      <section id="mobility-panel" class="module-content hidden" aria-labelledby="mobility-heading">
-        <div class="mobility-toolbar">
-          <h2 id="mobility-heading">Movilidad</h2>
-          <a id="mobility-link" class="button secondary" href="https://metroges-centro-movilidad.upcnocturno.chatgpt.site" target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a>
-        </div>
-        <p class="muted">Si el panel privado no se muestra, ábrelo en otra pestaña e inicia sesión con la cuenta de ChatGPT autorizada.</p>
+      <section id="mobility-panel" class="module-content hidden" aria-label="Centro de movilidad">
+        <p id="mobility-status" role="status"></p>
+        <button id="mobility-retry" type="button" class="button secondary hidden">Reintentar</button>
+        <div id="mobility-root"></div>
       </section>
     </section>
   </main>
-  <script type="module" src="./src/movilidad.js"></script>
+  <script type="module" src="./src/movilidad.js?v=75.27-nativa-1"></script>
   <script type="module" src="./src/version-refresh.js?v=75.27"></script>
   <script type="module" src="../r1-alpha17/src/bootstrap.js"></script>
   <script type="module" src="./src/boot75.js?v=75.27-tipo-recuperacion-001"></script>
