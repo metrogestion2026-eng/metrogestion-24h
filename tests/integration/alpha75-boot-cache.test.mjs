@@ -177,6 +177,60 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
       }
     });
 
+
+    await t.test('Listados prints the visible rows with the same branding as the saved PDF', async () => {
+      const probe = await context.newPage();
+      try {
+        await probe.goto(server.origin + ENTRY);
+        await awaitBoot(probe);
+        // Synthetic table only. Leave login and permissions unchanged.
+        await probe.evaluate(() => {
+          const host = document.querySelector('#module-content');
+          const view = document.createElement('section');
+          view.innerHTML = '<div><h2>Listados</h2></div><div class="a7524-tabs"><button class="active">Trabajos por T</button></div>'
+            + '<div class="listados-filters"><label>Taller<input value="LAB"></label></div>'
+            + '<table class="listados-table"><thead><tr><th>T</th><th>Trabajo</th><th>Estado</th></tr></thead><tbody></tbody></table>';
+          for (let i=1; i<=48; i++) {
+            const row = view.querySelector('tbody').insertRow();
+            for (const cell of ['T'+i, 'Revisión de lunas', 'Pendiente']) row.insertCell().textContent = cell;
+          }
+          host.replaceChildren(view);
+          new MutationObserver((_, observer) => {
+            const frame = document.querySelector('iframe[title="Impresión de METROGES"]');
+            if (!frame) return;
+            observer.disconnect();
+            frame.contentWindow.print = () => { frame.dataset.printed = 'yes'; };
+          }).observe(document.body, { childList: true });
+        });
+        const click = label => probe.locator('#module-content button').filter({ hasText: label }).first().evaluate(btn => btn.click());
+        const [download] = await Promise.all([probe.waitForEvent('download'), click('Guardar PDF')]);
+        const pdf = (await import('node:fs/promises')).readFile(await download.path());
+        const source = (await pdf).toString('latin1');
+        assert.match(source, /\/Subtype \/Image/);
+        assert.match(source, /Taller: LAB/);
+        assert.match(source, /\(T48\) Tj/);
+        await click('Imprimir');
+        const preview = probe.locator('iframe[data-printed="yes"]');
+        await preview.waitFor({state:'attached',timeout:5000});
+        const result = await preview.evaluate(f => {
+          const sections = [...f.contentDocument.querySelectorAll('section')];
+          const pages = sections.map(el => ({
+            logo: el.querySelector('img')?.naturalWidth,
+            text: el.textContent,
+          }));
+          f.contentWindow.dispatchEvent(new Event('afterprint'));
+          return pages;
+        });
+        assert.ok(result.length > 1);
+        assert.equal(result.length, source.match(/\/Type \/Page /g).length);
+        assert.ok(result.every(p => p.logo > 0 && p.text.includes('Taller: LAB')));
+        assert.match(result.at(-1).text,/T48/);
+        assert.equal(await preview.count(),0);
+      } finally {
+        await probe.close();
+      }
+    });
+
     assert.deepEqual(server.failures, []);
     assert.deepEqual(errors, []);
     assert.deepEqual(externalPageRequests, [], 'The application must not request an external service');

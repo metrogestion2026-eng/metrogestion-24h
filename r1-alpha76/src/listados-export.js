@@ -22,7 +22,7 @@ function currentFilters() {
   const filters = [];
   content?.querySelectorAll('.a50-filters label, .alpha30-filters label, .listados-filters label').forEach(label => {
     const field = label.querySelector('input, select');
-    if (!field || label.closest('.hidden, [hidden]')) return;
+    if (!field || label.matches('.hidden, [hidden]')) return;
     const labelText = clean([...label.childNodes]
       .filter(node => node !== field)
       .map(node => node.textContent)
