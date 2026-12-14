@@ -1,5 +1,5 @@
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { createDetailPdf, downloadDetailPdf } from './panel-pdf.js';
+import { createDetailPdf, downloadDetailPdf, printReport } from '../../shared/metroges-report.js';
 import { openHotelEditor } from './hotel-editor.js?v=75.27-tipo-recuperacion-001';
 import { currentSubstitutionOwners, needsSubstitutionMean, substitutionOwnershipText } from './substitution-imputation.js?v=75.25-continuidad-001';
 
@@ -205,15 +205,7 @@ function hotelItem(row, latestByHotel, currentByHotel) {
 }
 
 function printDetail(spec) {
-  const previousTitle = document.title;
-  document.title = `Metrogestión - ${spec.title} - ${localDateKey()}`;
-  document.body.classList.add('a70-print-detail');
-  try {
-    window.print();
-  } finally {
-    document.body.classList.remove('a70-print-detail');
-    document.title = previousTitle;
-  }
+  return printReport(spec);
 }
 
 async function shareDetail(spec, button) {
