@@ -1,4 +1,4 @@
-import { createDetailPdf, downloadDetailPdf } from './panel-pdf.js';
+import { createDetailPdf, downloadDetailPdf, printReport } from '../../shared/metroges-report.js';
 
 const nav = document.querySelector('#module-nav');
 const content = document.querySelector('#module-content');
@@ -14,7 +14,7 @@ function visibleTable() {
 }
 
 function activeListLabel() {
-  const active = content?.querySelector('.a50-list-tabs .active, .alpha30-tabs .active, [role="tab"][aria-selected="true"]');
+  const active = content?.querySelector('.a7524-tabs .active, .a50-list-tabs .active, .alpha30-tabs .active, [role="tab"][aria-selected="true"]');
   return clean(active?.textContent).replace(/^[^\p{L}\p{N}]+/u, '') || 'Listado';
 }
 
@@ -22,7 +22,7 @@ function currentFilters() {
   const filters = [];
   content?.querySelectorAll('.a50-filters label, .alpha30-filters label, .listados-filters label').forEach(label => {
     const field = label.querySelector('input, select');
-    if (!field) return;
+    if (!field || label.closest('.hidden, [hidden]')) return;
     const labelText = clean([...label.childNodes]
       .filter(node => node !== field)
       .map(node => node.textContent)
@@ -57,7 +57,10 @@ export function buildListadosSpec(headers, rows, { listLabel = 'Listado', filter
 
 function currentSpec() {
   const { headers, rows } = currentTableData();
-  return buildListadosSpec(headers, rows, { listLabel: activeListLabel(), filters: currentFilters() });
+  return {
+    ...buildListadosSpec(headers, rows, { listLabel: activeListLabel(), filters: currentFilters() }),
+    table: { headers, rows },
+  };
 }
 
 function currentTableData() {
@@ -286,14 +289,7 @@ function saveSpreadsheet(button) {
 }
 
 function printListados() {
-  const previousTitle = document.title;
-  const label = activeListLabel();
-  document.title = `Metrogestión - Listados - ${label}`;
-  try {
-    window.print();
-  } finally {
-    document.title = previousTitle;
-  }
+  return printReport(currentSpec());
 }
 
 function saveListados(button) {
@@ -360,8 +356,7 @@ function ensureActions() {
   const existingPrint = [...actions.querySelectorAll('button')]
     .find(button => /imprimir/i.test(button.textContent || ''));
   if (existingPrint) {
-    existingPrint.classList.remove('primary');
-    existingPrint.classList.add('secondary', 'compact');
+    existingPrint.replaceWith(actionButton('🖨 Imprimir', 'Imprime el listado visible', printListados));
   } else {
     actions.append(actionButton('🖨 Imprimir', 'Imprime el listado visible', printListados));
   }
