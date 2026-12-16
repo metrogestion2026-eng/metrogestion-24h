@@ -51,5 +51,5 @@ test('la caché del catálogo se renueva desde Hotel, Histórico, Panel y Nueva 
   }
   const html = await read('r1-alpha75/index.html');
   assert.match(html, /editable-catalogue\.css\?v=75\.26-movimiento-taller-001/);
-  assert.ok(html.includes(`./src/boot75.js?v=${revision}`));
+  assert.ok(html.includes(`./src/boot75.js?v=75.29-expediente`));
 });

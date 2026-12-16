@@ -31,8 +31,9 @@ export function assistanceCompletionPayload(state = {}) {
 }
 
 export function assistanceCompletionError(state = {}) {
+  if (state.resultado === 'taller_otro_expediente' && state.estado_seguimiento !== 'realizada') return 'Finaliza la asistencia para abrir el taller en otro expediente.';
   if (!isAssistanceComplete(state)) return '';
-  if (!['operativo_reparado', 'trasladado_taller', 'necesita_sustitucion'].includes(state.resultado)) {
+  if (!['operativo_reparado', 'trasladado_taller', 'necesita_sustitucion', 'taller_otro_expediente'].includes(state.resultado)) {
     return 'Indica el resultado real de la asistencia antes de finalizarla.';
   }
   if (state.resultado === 'operativo_reparado' && !confirmed(state.estado_operativo_confirmado)) {

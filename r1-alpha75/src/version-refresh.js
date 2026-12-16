@@ -1,4 +1,4 @@
-const CURRENT_VERSION = 'r1.0.0-alpha.75.28';
+const CURRENT_VERSION = 'r1.0.0-alpha.75.29';
 
 async function refreshIfOutdated() {
   try {

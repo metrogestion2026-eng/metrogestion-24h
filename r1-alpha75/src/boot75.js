@@ -35,7 +35,7 @@ await Promise.all(preloadFiles.map(async path => {
   }
 }));
 
-await import('./app.js?v=75.28');
+await import('./app.js?v=75.29');
 await import('./h73-register-device.js?v=73.3');
 await import('./hotel-native.js?v=75.28-ctc-001');
 await import('./history-native.js?v=75.28-ctc-001');

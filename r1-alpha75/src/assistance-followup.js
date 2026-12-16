@@ -1,5 +1,5 @@
-import { bindAssistanceSituation } from './assistance-situation.js?v=75.25-paradas-002';
-import { assistanceCompletionError, assistanceCompletionPayload, assistanceSaveError, isAssistanceComplete } from './assistance-completion.js?v=75.25-paradas-002';
+import { bindAssistanceSituation } from './assistance-situation.js?v=75.29-expediente';
+import { assistanceCompletionError, assistanceCompletionPayload, assistanceSaveError, isAssistanceComplete } from './assistance-completion.js?v=75.29-expediente';
 import { supabase } from '../../r1-alpha17/src/supabase.js';
 
 const content = document.querySelector('#module-content');
@@ -11,6 +11,7 @@ function ensureStyle() {
   style.id = 'alpha74-assistance-followup-style';
   style.textContent = `
     .a74-follow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .a74-follow-grid [hidden]{display:none!important}
     .a74-follow-grid label{display:grid;gap:5px;font-weight:700}
     .a74-follow-grid input,.a74-follow-grid select,.a74-follow-grid textarea{width:100%;box-sizing:border-box;min-height:44px;padding:9px 10px;border:1px solid #aebdca;border-radius:10px;background:#fff;font:inherit}
     .a74-follow-grid textarea{min-height:90px}.a74-follow-wide{grid-column:1/-1}
@@ -119,6 +120,7 @@ function openFollowup(row, card, fleet = []) {
     ['operativo_reparado', 'Reparado en carretera / operativo'],
     ['trasladado_taller', 'Trasladado en grúa a taller'],
     ['necesita_sustitucion', 'Necesita sustitución'],
+    ['taller_otro_expediente', 'Cerrar 24H · Entrada a taller con otro expediente'],
   ], row.resultado);
   const [workshopLabel, workshop] = field('Taller de traslado', row.taller_traslado || row.proveedor || '');
   const [operationalLabel, operational] = check('Vehículo operativo y reparación finalizada', row.estado_operativo_confirmado);
@@ -157,7 +159,14 @@ function openFollowup(row, card, fleet = []) {
   overlay.append(modal);
   document.body.append(overlay);
 
+  const defaultNote = note.textContent;
+  const separate = () => result.value === 'taller_otro_expediente';
   const syncVisibility = () => {
+    note.textContent = separate()
+      ? 'Indica cuándo terminó la asistencia. Se cierra solo el 24H y se conserva la sustitución si la hay. Abre la entrada a taller en otra hoja con su propio expediente.'
+      : defaultNote;
+    save.textContent = separate() ? 'Cerrar solo el 24H' : 'Guardar seguimiento';
+    if (!operationalLabel.hidden && result.value !== 'operativo_reparado') operational.checked = false;
     const transfer = result.value === 'trasladado_taller';
     const repaired = result.value === 'operativo_reparado';
     const complete = isAssistanceComplete({ estado_seguimiento: currentState.value, resultado: result.value });
@@ -169,7 +178,13 @@ function openFollowup(row, card, fleet = []) {
     finishLabel.hidden = !complete;
   };
   syncVisibility();
-  result.onchange = syncVisibility;
+  result.onchange = () => {
+    if (separate()) currentState.value = 'realizada';
+    syncVisibility();
+  };
+  currentState.addEventListener('change', () => {
+    if (separate() && currentState.value !== 'realizada') result.value = 'seguimiento_abierto';
+  });
   bindAssistanceSituation(currentState, result);
   currentState.addEventListener('change', syncVisibility);
   syncVisibility();
@@ -203,7 +218,7 @@ function openFollowup(row, card, fleet = []) {
     const completion = {
       resultado: result.value,
       estado_seguimiento: currentState.value,
-      estado_operativo_confirmado: operational.checked,
+      estado_operativo_confirmado: result.value === 'operativo_reparado' && operational.checked,
       taller_traslado: workshop.value.trim(),
       fecha_activacion: activationDate.value,
       hora_activacion: activationTime.value,
@@ -230,8 +245,9 @@ function openFollowup(row, card, fleet = []) {
       trasladado_taller: String(result.value === 'trasladado_taller'),
       taller_traslado: result.value === 'trasladado_taller' ? workshop.value.trim() : '',
       ...assistanceCompletionPayload(completion),
-      vehiculo_sustituto: substituteDfm.value.trim(),
-      matricula_sustituto: substitutePlate.value.trim().toUpperCase(),
+      ...(separate() ? { version_24h: row.version } : {}),
+      vehiculo_sustituto: separate() ? (row.vehiculo_sustituto || '') : substituteDfm.value.trim(),
+      matricula_sustituto: separate() ? (row.matricula_sustituto || '') : substitutePlate.value.trim().toUpperCase(),
       resultado: result.value,
       seguimiento_nota: reason.value.trim(),
     };
@@ -260,6 +276,8 @@ function openFollowup(row, card, fleet = []) {
     const state = card.querySelector('.a50-state');
     const meta = card.querySelector('.a50-meta');
     const closed = isAssistanceComplete(completion);
+    if (closed) card.querySelector('[data-a74-followup]')?.remove();
+    else Object.assign(row, payload, { version: saved.version, tecnico_llegado: arrived.checked, diagnostico_confirmado: diagnosisCheck.checked, estado_operativo_confirmado: completion.estado_operativo_confirmado });
     if (state) {
       state.textContent = closed ? 'CERRADA' : 'ABIERTA';
       state.classList.toggle('closed', closed);
@@ -269,7 +287,9 @@ function openFollowup(row, card, fleet = []) {
     oldSuccess?.remove();
     const success = document.createElement('div');
     success.className = 'a74-follow-success';
-    success.textContent = closed
+    success.textContent = separate()
+      ? '24H cerrado. Abre la entrada a taller en otro expediente. La sustitución se mantiene.'
+      : closed
       ? 'Asistencia 24H finalizada. La sustitución y las actuaciones de taller conservan sus propios estados.'
       : 'Seguimiento 24H guardado correctamente.';
     card.querySelector('.a50-actions')?.after(success);
@@ -279,6 +299,11 @@ function openFollowup(row, card, fleet = []) {
 
 async function patchIncidentCards() {
   if (patching || !content?.querySelector('.a50-list')) return;
+  for (const node of content.querySelectorAll('.a50-meta, .a50-card span, .a50-card dd, td')) {
+    if (!node.childElementCount && /(?:^| · )taller_otro_expediente$/.test(node.textContent)) {
+      node.textContent = node.textContent.replace(/taller_otro_expediente$/, 'Entrada a taller con otro expediente');
+    }
+  }
   const cards = [...content.querySelectorAll('.a50-card')].filter(card =>
     card.querySelector('.a50-state')?.textContent?.trim() === 'ABIERTA'
     && !card.querySelector('[data-a74-followup]')
@@ -288,7 +313,7 @@ async function patchIncidentCards() {
   try {
     const [{ data, error }, { data: fleet, error: fleetError }] = await Promise.all([
       supabase.from('activaciones_24h').select(
-        'id,dfm,matricula,averia,numero_caso,fecha_activacion,hora_activacion,eta_tecnico,proveedor,tecnico_llegado,hora_llegada,diagnostico_confirmado,diagnostico,trasladado_taller,taller_traslado,estado_operativo_confirmado,fecha_fin_reparacion,hora_fin_reparacion,estado_seguimiento,vehiculo_sustituto,matricula_sustituto,resultado,estado,creado_en'
+        'id,version,dfm,matricula,averia,numero_caso,fecha_activacion,hora_activacion,eta_tecnico,proveedor,tecnico_llegado,hora_llegada,diagnostico_confirmado,diagnostico,trasladado_taller,taller_traslado,estado_operativo_confirmado,fecha_fin_reparacion,hora_fin_reparacion,estado_seguimiento,vehiculo_sustituto,matricula_sustituto,resultado,estado,creado_en'
       ).eq('estado', 'abierta').order('creado_en', { ascending: false }),
       supabase.from('vehiculos').select('id,dfm,matricula,marca').eq('activo', true).order('dfm'),
     ]);
