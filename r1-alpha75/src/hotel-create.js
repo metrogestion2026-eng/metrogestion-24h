@@ -382,7 +382,8 @@ export async function openHotelCreate({ onSaved } = {}) {
       return;
     }
 
-    const errors = [...validate(detail), ...ctcErrors(detail)];
+    const errors = validate(detail);
+    errors.push(...ctcErrors(detail));
     errors.push(...newStageTypeIssues(detail).map(issue => issue.message));
     renderErrors(errorsHost, errors);
     if (errors.length) {
