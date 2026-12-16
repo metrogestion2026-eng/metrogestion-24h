@@ -1,4 +1,4 @@
-import { assistanceWizardExtension, isAssistanceComplete } from './assistance-completion.js?v=75.25-paradas-002';
+import { assistanceWizardExtension, isAssistanceComplete } from './assistance-completion.js?v=75.29-expediente';
 
 // Realizada describe la asistencia, no la operatividad ni la recuperación.
 export function bindAssistanceSituation(current, result) {
