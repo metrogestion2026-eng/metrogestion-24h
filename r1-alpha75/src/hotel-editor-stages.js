@@ -1,3 +1,4 @@
+import { isCtc, ctcDfm, ctcName } from './ctc.js?v=75.28';
 import { element } from '../../r1-alpha17/src/dom.js';
 import { createStagesToggle } from './stages-collapse.js?v=75.18';
 import {
@@ -37,7 +38,7 @@ function createStageTypeField(detail, stage, markDirty, onOperationalChange) {
   if (stage.accion_sistema === 'recuperar_y_liberar') {
     // Mostrar el tipo real incluso en fichas antiguas sin modificar su valor guardado.
     return fieldLabel('Tipo de T', element('input', {
-      type: 'text', readonly: '', value: 'Recuperar ruta y liberar reserva',
+      type: 'text', readonly: '', value: stage.nombre?.startsWith('Recuperar ruta con ') ? stage.nombre : 'Recuperar ruta y liberar reserva',
     }));
   }
   return createEditableCatalogueField('Tipo de T', detail.catalogos.tipos_etapa || [], stage.tipo_etapa || '', {
@@ -314,7 +315,35 @@ export function renderStagesSection(detail, markDirty, onOperationalChange, {
       });
       stageStateEditor.field.dataset.validationKey = `stage:${stage.client_key || stage.id || stage.posicion}:estado`;
       const stageState = stageStateEditor.input;
-      const stageTypeField = createStageTypeField(detail, stage, markDirty, onOperationalChange);
+      const incoming = createInput({ value: ctcDfm(stage), placeholder: 'DFM de la nueva tractora' });
+      const incomingField = fieldLabel('Tractora que asume la ruta (DFM)', incoming);
+      const vehicles = element('datalist', { id: 'ctc-' + crypto.randomUUID() });
+      for (const v of detail.catalogos.vehiculos || []) {
+        if (v.dfm && ![detail.ficha.vehiculo_sustituido, detail.ficha.vehiculo_reserva].includes(v.dfm)) {
+          vehicles.append(element('option', { value: v.dfm, label: v.matricula || '' }));
+        }
+      }
+      incoming.setAttribute('list', vehicles.id);
+      incomingField.append(vehicles);
+      const previousName = isCtc(stage) ? 'Nueva T' : stage.nombre;
+      const syncCtc = () => {
+        const enabled = isCtc(stage);
+        incomingField.hidden = !enabled;
+        incomingField.style.display = enabled ? '' : 'none';
+        incoming.disabled = !enabled;
+        incoming.required = enabled;
+        if (enabled || name.readOnly) {
+          stage.nombre = enabled ? ctcName(incoming.value.trim()) : previousName;
+          name.value = stage.nombre;
+        }
+        name.readOnly = enabled;
+      };
+      syncCtc();
+      incoming.addEventListener('input', () => { syncCtc(); markDirty(); onOperationalChange?.(); });
+      const stageTypeField = createStageTypeField(detail, stage, markDirty, () => {
+        syncCtc();
+        onOperationalChange?.();
+      });
       stageTypeField.dataset.validationKey = `stage:${stage.client_key || stage.id || stage.posicion}:tipo_etapa`;
       let centerEditor;
       const workshopEditor = createWorkshopEditor(detail, stage, markDirty, () => centerEditor?.rebuildForWorkshop());
@@ -358,6 +387,7 @@ export function renderStagesSection(detail, markDirty, onOperationalChange, {
         fieldLabel('Posición', position),
         stageStateEditor.field,
         stageTypeField,
+        incomingField,
         workshopEditor.field,
         centerEditor.field,
         fieldLabel('Lugar / referencia', stagePlace),

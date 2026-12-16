@@ -1,13 +1,14 @@
+import { ctcErrors } from './ctc.js?v=75.28';
 import { installVehicleCorrection, substituteLabel } from './hotel-vehicle-correction.js?v=75.23-hf25';
-import { bindRecoveryPreview } from './hotel-operational-state.js?v=75.26-taller-hitos-001';
+import { bindRecoveryPreview } from './hotel-operational-state.js?v=75.28-ctc-001';
 import { element } from '../../r1-alpha17/src/dom.js';
 import { refreshConfirmedHotelSave } from './hotel-save-completion.js?v=75.23-hf24';
 import { createEditorTimestampRestorer, EDITOR_TIMESTAMP_CONTRACT } from './hotel-editor-timestamps.js?v=75.25-editor-fechas-001';
 import { classifyHotelEditorSave } from './hotel-editor-save-result.js?v=75.25-editor-fechas-001';
 import { revealStagesFor } from './stages-collapse.js?v=75.18';
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { renderMainSections } from './hotel-editor-main.js?v=75.26-taller-hitos-001';
-import { renderStagesSection, stagesPayloadWithCatalogues } from './hotel-editor-stages.js?v=75.27-tipo-recuperacion-001';
+import { renderMainSections } from './hotel-editor-main.js?v=75.28-ctc-001';
+import { renderStagesSection, stagesPayloadWithCatalogues } from './hotel-editor-stages.js?v=75.28-ctc-001';
 import { loadDocumentsForGroups } from '../../r1-alpha67/src/hotel-documents.js';
 import {
   collectPendingStageDocuments,
@@ -373,7 +374,7 @@ export async function openHotelEditor(registroId, { onSaved } = {}) {
 
     clearValidationMarks(form);
     const fieldIssues = [...newStageTypeIssues(detail), ...stageStateMismatchIssues(detail)];
-    const errors = [...validate(detail), ...fieldIssues];
+    const errors = [...validate(detail), ...ctcErrors(detail), ...fieldIssues];
     renderErrors(errorsHost, errors);
     if (errors.length) {
       revealStagesFor(form.querySelector('.editor-stages'));

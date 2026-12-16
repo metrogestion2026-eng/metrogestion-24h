@@ -210,7 +210,7 @@ function typeKey(value) {
 
 function isPhysicalWorkshopStage(stage = {}) {
   const type = typeKey(stage.tipo_etapa);
-  if (['tramite', 'gestion', '24h', 'recuperar_ruta', 'recuperar', 'recogida_taller'].includes(type)) {
+  if (['ctc', 'tramite', 'gestion', '24h', 'recuperar_ruta', 'recuperar', 'recogida_taller'].includes(type)) {
     return false;
   }
   return type === 'entrada_taller' || Boolean(stage.taller_id || stage.centro_taller_id);
@@ -276,7 +276,7 @@ function nextStageSituation(stage = {}) {
   if (normalized(stage.estado) === 'realizada') return null;
   if (type === '24h') return 'asistencia_24h';
   if (type === 'recogida_taller') return 'terminado_pendiente_recogida';
-  if (type === 'tramite') return 'tramite';
+  if (type === 'tramite' || type === 'ctc') return 'tramite';
   if (type === 'gestion') return 'gestion';
   return stage.fecha_prevista ? 'planificado' : 't_pendientes';
 }

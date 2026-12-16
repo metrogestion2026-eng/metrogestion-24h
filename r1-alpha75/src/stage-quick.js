@@ -1,5 +1,6 @@
+import { ctcAction } from './ctc.js?v=75.28';
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { openHotelEditor } from './hotel-editor.js?v=75.27-tipo-recuperacion-001';
+import { openHotelEditor } from './hotel-editor.js?v=75.28-ctc-001';
 import { usesWorkshopMilestones, workshopMilestoneAction } from './workshop-milestones.js?v=75.26-taller-hitos-001';
 
 const CONFIRM_WINDOW_MS = 5000;
@@ -136,6 +137,8 @@ async function flushStageQueue() {
 }
 
 function actionConfig(stage) {
+  const ctc = ctcAction(stage);
+  if (ctc) return ctc;
   const milestone = workshopMilestoneAction(stage);
   if (milestone?.hito) return { ...milestone, initial: milestone.label };
   if (stage.accion_sistema === 'recuperar_y_liberar') {
@@ -290,6 +293,13 @@ function completionPanel(stage, historical, root) {
 function quickButtonPanel(stage, root, onMilestoneSaved) {
   const panel = el('section', null, 'a75-quick-panel');
   const config = actionConfig(stage);
+  if (config.ctc) {
+    panel.append(el('div', config.warning, 'a75-quick-status warning'));
+    if (config.ctc.estado !== 'realizada') {
+      panel.append(el('div', 'Completa primero la T de cambio de tractora y actualiza la ficha.', 'a75-quick-help'));
+      return panel;
+    }
+  }
   const button = el('button', config.initial, 'button secondary compact a75-quick-button');
   button.type = 'button';
   button.title = 'Primera pulsación: preparar. Segunda pulsación intencionada: confirmar.';
@@ -380,9 +390,10 @@ function quickButtonPanel(stage, root, onMilestoneSaved) {
         p_version: versionBefore,
         p_request_id: requestId,
       };
+      if (config.ctc) payload.p_confirmacion = config.ctc;
       if (config.hito) payload.p_hito = config.hito;
       const { data, error } = await supabase.rpc(
-        config.hito ? 'registrar_hito_taller_alpha75' : 'marcar_t_realizada_rapida',
+        config.ctc ? 'confirmar_ctc_alpha75' : config.hito ? 'registrar_hito_taller_alpha75' : 'marcar_t_realizada_rapida',
         payload
       );
       if (error) throw error;
