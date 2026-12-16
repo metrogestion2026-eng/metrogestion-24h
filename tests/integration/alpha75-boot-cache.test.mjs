@@ -52,7 +52,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
       assert.equal(await page.locator('[data-alpha34-24h]').count(), 1);
       assert.equal(await page.evaluate(() => globalThis.__BOOT_STALE_WIZARD__), undefined);
       for (const file of ['assistance-situation.js', 'assistance-completion.js']) {
-        assert.ok(server.calls.some(call => call.path === `/r1-alpha75/src/${file}` && call.query === '?v=75.25-paradas-002'), file);
+        assert.ok(server.calls.some(call => call.path === `/r1-alpha75/src/${file}` && call.query === '?v=75.29-expediente'), file);
       }
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-native.js'
         && call.query === '?v=75.28-ctc-001'), 'Hotel loads the corrected owner and lifecycle');
@@ -231,6 +231,45 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
       }
     });
 
+    await t.test('24H con otra hoja conserva la reserva y exige fecha y hora', async () => {
+      const isolated = await browser.newContext({ serviceWorkers: 'block' });
+      try {
+        const form = await isolated.newPage();
+        form.setDefaultTimeout(4500);
+        await form.route('**/*', route => {
+          const url = new URL(route.request().url());
+          if (url.origin !== server.origin) return route.abort();
+          if (url.pathname === '/prueba-24h') return route.fulfill({ contentType:'text/html; charset=utf-8', body:
+            '<div id="module-content"><div class="a50-list"><div class="a50-card"><div class="a50-title">DFM 1001 · Caso DEMO</div><div class="a50-state">ABIERTA</div><div class="a50-meta"></div><div class="a50-actions"></div></div></div></div><script type="module" src="/r1-alpha75/src/assistance-followup.js"></script>' });
+          if (url.pathname === '/r1-alpha17/src/supabase.js') return route.fulfill({ contentType:'application/javascript', body:
+            `export const supabase = { from(t){return {select(){return this},eq(){return this},order(){return {data:t==='vehiculos'?[]:[{dfm:'1001',id:'demo',numero_caso:'DEMO',version:4,fecha_activacion:'2026-12-15',hora_activacion:'15:10',vehiculo_sustituto:'1002'}]}}}},
+            rpc(n,{p_id,p_payload}){window.testData=p_payload;return {data:{...p_payload,id:p_id}}} };` });
+          if (url.pathname.startsWith('/r1-alpha75/src/assistance-')) return route.continue();
+          return route.abort();
+        });
+        await form.goto(server.origin + '/prueba-24h');
+        await form.getByText('Continuar seguimiento 24H').click();
+        const result = form.getByLabel('Resultado');
+        await result.selectOption('operativo_reparado');
+        const repaired = form.getByLabel('Vehículo operativo');
+        await repaired.check();
+        await result.selectOption('taller_otro_expediente');
+        assert.equal(await repaired.isVisible(), false);
+        assert.equal(await form.getByLabel('Situación actual').inputValue(), 'realizada');
+        const save = form.getByText('Cerrar solo el 24H', {exact:true});
+        await save.click();
+        assert.equal(await form.getByText('Indica la fecha de fin').isVisible(),true);
+        await form.getByLabel('Fecha de fin de asistencia').fill('2026-12-15');
+        await form.getByLabel('Hora de fin de asistencia').fill('23:00');
+        await save.click();
+        await form.getByText('CERRADA',{exact:true}).waitFor();
+        const data = await form.evaluate(() => window.testData);
+        assert.equal(data.vehiculo_sustituto,'1002');
+        assert.equal(data.estado_operativo_confirmado,'false');
+        assert.equal(data.trasladado_taller,'false');
+        assert.equal(data.resultado,'taller_otro_expediente');
+      } finally { await isolated.close(); }
+    });
     assert.deepEqual(server.failures, []);
     assert.deepEqual(errors, []);
     assert.deepEqual(externalPageRequests, [], 'The application must not request an external service');

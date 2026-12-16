@@ -123,8 +123,8 @@ const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
   assert.match(source('r1-alpha75/src/history-native.js'), /history-card\.js\?v=75\.28-ctc-001/);
   const html = source('r1-alpha75/index.html');
   const boot = source('r1-alpha75/src/boot75.js');
-  assert.ok(html.includes('boot75.js?v=75.28'));
-  assert.ok(boot.includes('app.js?v=75.28'));
+  assert.ok(html.includes('boot75.js?v=75.29'));
+  assert.ok(boot.includes('app.js?v=75.29'));
   assert.ok(boot.includes('hotel-native.js?v=75.28-ctc-001'));
   assert.ok(boot.includes('history-native.js?v=75.28-ctc-001'));
 });
@@ -148,7 +148,7 @@ test('la 75.28 comprueba versión publicada sin caché y usa un solo arranque', 
   const refresh = source('r1-alpha75/src/version-refresh.js');
   const manifest = JSON.parse(source('r1-alpha75/manifest.webmanifest'));
   assert.ok(html.includes('version-refresh.js?v=75.28'));
-  assert.ok(html.includes('boot75.js?v=75.28'));
+  assert.ok(html.includes('boot75.js?v=75.29'));
   assert.doesNotMatch(html, /src\/app\.js\?v=|hotel-native\.js\?v=|history-native\.js\?v=|panel-native-hf23\.js\?v=/);
   assert.match(html, /Cache-Control/);
   assert.match(refresh, /cache:\s*'no-store'/);
@@ -158,19 +158,19 @@ test('la 75.28 comprueba versión publicada sin caché y usa un solo arranque', 
   assert.equal(manifest.start_url, './?v=75.28');
 });
 
-test('solo app.js puede escribir la versión visible de Metrogestión 75.28', () => {
+test('solo app.js puede escribir la versión visible de Metrogestión 75.29', () => {
   const srcUrl = new URL('../r1-alpha75/src/', import.meta.url);
   const jsFiles = readdirSync(srcUrl).filter(name => name.endsWith('.js'));
   const writers = jsFiles.filter(name => /querySelector\(['"]#app-version['"]\)/.test(source(`r1-alpha75/src/${name}`)));
   assert.deepEqual(writers, ['app.js']);
-  assert.match(source('r1-alpha75/src/app.js'), /r1\.0\.0-alpha\.75\.28/);
+  assert.match(source('r1-alpha75/src/app.js'), /r1\.0\.0-alpha\.75\.29/);
   assert.doesNotMatch(source('r1-alpha75/src/hotel-native.js'), /#app-version|alpha75VersionNode/);
 });
 
 test('75.28 declara propiedad de Listados antes de cargar la herencia', () => {
   const boot = source('r1-alpha75/src/boot75.js');
   const ownerAt = boot.indexOf("listados: 'alpha75'");
-  const appAt = boot.indexOf("import('./app.js?v=75.28')");
+  const appAt = boot.indexOf("import('./app.js?v=75.29')");
   assert.ok(ownerAt >= 0);
   assert.ok(appAt > ownerAt);
   for (const legacy of ['r1-alpha29','r1-alpha30','r1-alpha31','r1-alpha34','r1-alpha50']) {
