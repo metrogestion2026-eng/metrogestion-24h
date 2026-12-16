@@ -29,7 +29,7 @@ test('Tipo Taller y Centro usan el componente común activo', async () => {
 });
 
 test('la caché del catálogo se renueva desde Hotel, Histórico, Panel y Nueva ficha', async () => {
-  const revision = '75.27-tipo-recuperacion-001';
+  const revision = '75.28-ctc-001';
   const workshopRevision = '75.26-taller-hitos-001';
   const dependencies = {
     'boot75.js': ['hotel-editor-stages.js', 'hotel-create.js', 'hotel-native.js', 'history-native.js', 'panel-native-hf23.js'],
@@ -45,7 +45,7 @@ test('la caché del catálogo se renueva desde Hotel, Histórico, Panel y Nueva 
   for (const [file, imports] of Object.entries(dependencies)) {
     const source = await read(`r1-alpha75/src/${file}`);
     for (const dependency of imports) {
-      const expected = ['hotel-editor-main.js', 'editable-catalogue.js'].includes(dependency) ? workshopRevision : revision;
+      const expected = dependency === 'editable-catalogue.js' ? workshopRevision : revision;
       assert.ok(source.includes(`./${dependency}?v=${expected}`), `${file} debe renovar ${dependency}`);
     }
   }

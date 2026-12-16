@@ -1,8 +1,9 @@
+import { ctcErrors } from './ctc.js?v=75.28';
 import { element } from '../../r1-alpha17/src/dom.js';
 import { revealStagesFor } from './stages-collapse.js?v=75.18';
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { renderMainSections } from './hotel-editor-main.js?v=75.26-taller-hitos-001';
-import { renderStagesSection, stagesPayloadWithCatalogues } from './hotel-editor-stages.js?v=75.27-tipo-recuperacion-001';
+import { renderMainSections } from './hotel-editor-main.js?v=75.28-ctc-001';
+import { renderStagesSection, stagesPayloadWithCatalogues } from './hotel-editor-stages.js?v=75.28-ctc-001';
 import { newStageTypeIssues } from './hotel-editor-validation.js?v=75.26-taller-hitos-001';
 import {
   collectPendingStageDocuments,
@@ -382,6 +383,7 @@ export async function openHotelCreate({ onSaved } = {}) {
     }
 
     const errors = validate(detail);
+    errors.push(...ctcErrors(detail));
     errors.push(...newStageTypeIssues(detail).map(issue => issue.message));
     renderErrors(errorsHost, errors);
     if (errors.length) {
