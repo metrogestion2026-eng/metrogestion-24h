@@ -143,11 +143,11 @@ const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 });
 
 
-test('la 75.28 comprueba versión publicada sin caché y usa un solo arranque', () => {
+test('la 75.29 comprueba versión publicada sin caché y usa un solo arranque', () => {
   const html = source('r1-alpha75/index.html');
   const refresh = source('r1-alpha75/src/version-refresh.js');
   const manifest = JSON.parse(source('r1-alpha75/manifest.webmanifest'));
-  assert.ok(html.includes('version-refresh.js?v=75.28'));
+  assert.ok(html.includes('version-refresh.js?v=75.29'));
   assert.ok(html.includes('boot75.js?v=75.29'));
   assert.doesNotMatch(html, /src\/app\.js\?v=|hotel-native\.js\?v=|history-native\.js\?v=|panel-native-hf23\.js\?v=/);
   assert.match(html, /Cache-Control/);
@@ -155,7 +155,7 @@ test('la 75.28 comprueba versión publicada sin caché y usa un solo arranque', 
   assert.match(refresh, /new URL\('\.\/app\.js', import\.meta\.url\)/);
   assert.match(refresh, /const VERSION =/);
   assert.match(refresh, /window\.location\.replace/);
-  assert.equal(manifest.start_url, './?v=75.28');
+  assert.equal(manifest.start_url, './?v=75.29');
 });
 
 test('solo app.js puede escribir la versión visible de Metrogestión 75.29', () => {
@@ -167,7 +167,7 @@ test('solo app.js puede escribir la versión visible de Metrogestión 75.29', ()
   assert.doesNotMatch(source('r1-alpha75/src/hotel-native.js'), /#app-version|alpha75VersionNode/);
 });
 
-test('75.28 declara propiedad de Listados antes de cargar la herencia', () => {
+test('75.29 declara propiedad de Listados antes de cargar la herencia', () => {
   const boot = source('r1-alpha75/src/boot75.js');
   const ownerAt = boot.indexOf("listados: 'alpha75'");
   const appAt = boot.indexOf("import('./app.js?v=75.29')");
