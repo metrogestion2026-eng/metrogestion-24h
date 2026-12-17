@@ -2,7 +2,7 @@ import { ctcErrors } from './ctc.js?v=75.28';
 import { element } from '../../r1-alpha17/src/dom.js';
 import { revealStagesFor } from './stages-collapse.js?v=75.18';
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { renderMainSections } from './hotel-editor-main.js?v=75.28-ctc-001';
+import { renderMainSections } from './hotel-editor-main.js?v=75.30-ctc';
 import { renderStagesSection, stagesPayloadWithCatalogues } from './hotel-editor-stages.js?v=75.28-ctc-001';
 import { newStageTypeIssues } from './hotel-editor-validation.js?v=75.26-taller-hitos-001';
 import {
@@ -383,6 +383,10 @@ export async function openHotelCreate({ onSaved } = {}) {
     }
 
     const errors = validate(detail);
+    if (detail.ctcShortcut &&
+        !detail.etapas.some(t => !t.cancelado && t.estado !== 'anulada' && t.tipo_etapa === 'CTC')) {
+      errors.push('CTC · Selecciona de nuevo CTC o elige otra situación operativa.');
+    }
     errors.push(...ctcErrors(detail));
     errors.push(...newStageTypeIssues(detail).map(issue => issue.message));
     renderErrors(errorsHost, errors);

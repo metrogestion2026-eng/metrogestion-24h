@@ -68,6 +68,18 @@ function isLaterMovement(next, current) {
 
 function ensureSituationStage(detail, stateCode) {
   const normalized = normaliseOperationalCode(stateCode);
+  if (normalized === 'ctc' && !detail.ficha.id) {
+    const active = detail.etapas.find(t => !t.cancelado && t.estado !== 'anulada' && normaliseOperationalCode(t.tipo_etapa) === 'ctc');
+    if (active) return active;
+    const clean = detail.etapas.find(t => t.auto_situacion && !t.id && !t.cancelado && !t.accion_sistema
+      && ['TRÁMITE','GESTIÓN'].includes(t.tipo_etapa) && t.nombre === t.tipo_etapa && !t.trabajos?.length
+      && !t.lugar && !t.taller_id && !t.centro_taller_id && !t.observaciones && !t.fecha_prevista
+      && !t.fecha_inicio_real && !t.fecha_fin_real && !t.fecha_real && t.estado === 'pendiente');
+    const stage = clean || makeNewStage(detail.etapas);
+    Object.assign(stage,{tipo_etapa:'CTC',nombre:'CTC · Cambio de tractora por caducidad',auto_situacion:false,estado_catalogo_codigo:'pendiente'});
+    if (!clean) detail.etapas.push(stage);
+    return stage;
+  }
   if (!['gestion', 'tramite'].includes(normalized)) return null;
 
   const wantedType = normalized === 'gestion' ? 'GESTIÓN' : 'TRÁMITE';
@@ -217,6 +229,11 @@ export function renderMainSections(detail, markDirty) {
   const momentaryState = { codigo: 'sustitucion_momentanea', nombre: 'Sustitución momentánea', orden: -1 };
   const stateOptions = detail.catalogos.estados.filter(item => !['anulado', 'reserva_liberada', 'sustitucion_momentanea'].includes(item.codigo));
   const preEntryStateOptions = stateOptions.filter(item => ['planificado', 'pendiente_taller', 'tramite', 'gestion', 't_pendientes', 'realizada'].includes(item.codigo));
+  if (!detail.ficha.id && !detail.ficha.sustitucion_temporal) {
+    const shortcut = { codigo:'CTC', nombre:'CTC · Cambio de tractora por caducidad' };
+    stateOptions.push(shortcut);
+    preEntryStateOptions.push(shortcut);
+  }
   const isNewFlow = detail.ficha.modelo_flujo_taller === 'entrada_hitos_v1';
   const initialStateOptions = isNewFlow && !hasStageDrivenSituation(detail.ficha, detail.etapas)
     ? preEntryStateOptions
@@ -227,8 +244,17 @@ export function renderMainSections(detail, markDirty) {
     detail.ficha.sustitucion_temporal ? 'sustitucion_momentanea' : baseState(),
     {
       placeholder: 'La situación se calcula desde las T',
-      hint: 'Previsualización por hechos: Entrada, Acabado y Recogido son distintos. El servidor confirma el cierre al guardar. T pendientes conserva las demás actuaciones abiertas.',
+      hint: detail.ficha.id ? 'La situación se calcula a partir de las T.' : 'Para un cambio de tractora por caducidad, elige CTC e indica en la T qué tractora asume la ruta.',
       onChange: (item, typed) => {
+        if (!detail.ficha.id && !detail.ficha.sustitucion_temporal && normaliseOperationalCode(item?.codigo || typed) === 'ctc') {
+          detail.ctcShortcut = true;
+          detail.ficha.estado = 'tramite';
+          const stage = ensureSituationStage(detail,'ctc');
+          markDirty();
+          detail.onStagesChanged?.(stage);
+          return;
+        }
+        detail.ctcShortcut = false;
         detail.ficha.estado = item?.codigo || typed;
         const stage = ensureSituationStage(detail, detail.ficha.estado);
         markDirty();

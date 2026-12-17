@@ -39,7 +39,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
     await t.test('cold boot loads the published graph and retains the login boundary', async () => {
       await page.goto(server.origin + ENTRY);
       await awaitBoot(page);
-      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.29');
+      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.30');
       assert.equal(await page.locator('#login-view').isVisible(), true);
       assert.equal(await page.locator('#app-view').isVisible(), false);
       // A private mobility Site must not load before an authorized module is opened.
@@ -55,7 +55,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         assert.ok(server.calls.some(call => call.path === `/r1-alpha75/src/${file}` && call.query === '?v=75.29-expediente'), file);
       }
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-native.js'
-        && call.query === '?v=75.28-ctc-001'), 'Hotel loads the corrected owner and lifecycle');
+        && call.query === '?v=75.30-ctc'), 'Hotel loads the corrected owner and lifecycle');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/history-native.js'
         && call.query === '?v=75.28-ctc-001'), 'history-native.js');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/panel-native-hf23.js'
@@ -269,6 +269,24 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         assert.equal(data.trasladado_taller,'false');
         assert.equal(data.resultado,'taller_otro_expediente');
       } finally { await isolated.close(); }
+    });
+    await t.test('La situación CTC abre una sola T y guarda el estado Trámite', async () => {
+      const probe = await context.newPage();
+      await probe.goto(server.origin + ENTRY);
+      await awaitBoot(probe);
+      const result = await probe.evaluate(async () => {
+        const { renderMainSections } = await import('/r1-alpha75/src/hotel-editor-main.js?v=75.30-ctc');
+        const detail = { ficha:{modelo_flujo_taller:'entrada_hitos_v1',estado:'pendiente_taller'},
+          catalogos:{estados:[{codigo:'tramite',nombre:'Trámite'}],vehiculos:[],modalidades_operativas:[]}, etapas:[] };
+        const sections = renderMainSections(detail, () => {});
+        const input = sections[1].querySelector('input[placeholder="La situación se calcula desde las T"]');
+        input.value='CTC';
+        input.dispatchEvent(new Event('input'));
+        input.dispatchEvent(new Event('change'));
+        return [detail.ficha.estado,detail.etapas.length,detail.etapas[0]?.tipo_etapa,detail.etapas[0]?.estado];
+      });
+      assert.deepEqual(result, ['tramite',1,'CTC','pendiente']);
+      await probe.close();
     });
     assert.deepEqual(server.failures, []);
     assert.deepEqual(errors, []);
