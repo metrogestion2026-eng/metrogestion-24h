@@ -152,7 +152,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         editorPage.setDefaultTimeout(10000);
         editorPage.on('pageerror', error => errors.push(error.message));
         await editorPage.goto(server.origin + '/__boot/prime');
-        const previousUrl = HOTEL_EDITOR + '?v=75.26-taller-hitos-001';
+        const previousUrl = HOTEL_EDITOR + '?v=75.28-ctc-001';
         server.controls.oldEditor = true;
         const old = await editorPage.evaluate(async url => (await fetch(url, { cache: 'reload' })).text(), previousUrl);
         assert.match(old, /__BOOT_STALE_EDITOR__/);
@@ -165,7 +165,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         await awaitBoot(editorPage);
         assert.equal(await editorPage.evaluate(() => globalThis.__BOOT_STALE_EDITOR__), undefined);
         const loaded = server.calls.filter(call => call.path === HOTEL_EDITOR).slice(before);
-        assert.ok(loaded.some(call => call.query === '?v=75.28-ctc-001'
+        assert.ok(loaded.some(call => call.query === '?v=75.31-ctc'
           && call.sha256 === server.currentEditorSha256 && call.bodyEndedAt),
         'The candidate must retrieve the exact corrected editor through its new graph');
         assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-editor-timestamps.js'
