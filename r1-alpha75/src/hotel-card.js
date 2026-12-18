@@ -5,7 +5,7 @@ import { createStageDocuments, openActuationDocuments, summarizeDocuments } from
 import { openStageDetail } from '../../r1-alpha67/src/stage-detail.js';
 import { createOperationalDates, createSubstitutionBilling } from './card-operational.js?v=75.25-continuidad-001';
 import { substitutionOwnershipText } from './substitution-imputation.js?v=75.25-continuidad-001';
-import { createQuickStageControl } from './stage-quick.js?v=75.28-ctc-001';
+import { createQuickStageControl } from './stage-quick.js?v=75.31-ctc';
 import { createStageReopenControl } from './stage-reopen.js';
 import { renderAnnotationsChronology, renderQuickAnnotationComposer } from './annotations.js';
 import {

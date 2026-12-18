@@ -45,7 +45,7 @@ test('la caché del catálogo se renueva desde Hotel, Histórico, Panel y Nueva 
   for (const [file, imports] of Object.entries(dependencies)) {
     const source = await read(`r1-alpha75/src/${file}`);
     for (const dependency of imports) {
-      const expected = (dependency === 'hotel-native.js' || (file === 'hotel-native.js' && dependency === 'hotel-editor.js')) ? '75.31-ctc' : dependency === 'editable-catalogue.js' ? workshopRevision :
+      const expected = ['hotel-native.js','history-native.js','history-card.js','panel-native-hf23.js','hotel-editor.js'].includes(dependency) ? '75.31-ctc' : dependency === 'editable-catalogue.js' ? workshopRevision :
         (['hotel-create.js'].includes(dependency) || (file === 'hotel-create.js' && dependency === 'hotel-editor-main.js')) ? '75.30-ctc' : revision;
       assert.ok(source.includes(`./${dependency}?v=${expected}`), `${file} debe renovar ${dependency}`);
     }
