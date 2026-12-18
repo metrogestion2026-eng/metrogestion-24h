@@ -1,6 +1,6 @@
 import { supabase } from '../../r1-alpha17/src/supabase.js';
 import { createDetailPdf, downloadDetailPdf, printReport } from '../../shared/metroges-report.js';
-import { openHotelEditor } from './hotel-editor.js?v=75.28-ctc-001';
+import { openHotelEditor } from './hotel-editor.js?v=75.31-ctc';
 import { currentSubstitutionOwners, needsSubstitutionMean, substitutionOwnershipText } from './substitution-imputation.js?v=75.25-continuidad-001';
 
 const nav = document.querySelector('#module-nav');

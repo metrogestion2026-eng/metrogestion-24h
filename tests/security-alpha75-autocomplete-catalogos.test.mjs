@@ -45,12 +45,12 @@ test('la caché del catálogo se renueva desde Hotel, Histórico, Panel y Nueva 
   for (const [file, imports] of Object.entries(dependencies)) {
     const source = await read(`r1-alpha75/src/${file}`);
     for (const dependency of imports) {
-      const expected = dependency === 'editable-catalogue.js' ? workshopRevision :
-        (['hotel-native.js','hotel-create.js'].includes(dependency) || (file === 'hotel-create.js' && dependency === 'hotel-editor-main.js')) ? '75.30-ctc' : revision;
+      const expected = ['hotel-native.js','history-native.js','history-card.js','panel-native-hf23.js','hotel-editor.js'].includes(dependency) ? '75.31-ctc' : dependency === 'editable-catalogue.js' ? workshopRevision :
+        (['hotel-create.js'].includes(dependency) || (file === 'hotel-create.js' && dependency === 'hotel-editor-main.js')) ? '75.30-ctc' : revision;
       assert.ok(source.includes(`./${dependency}?v=${expected}`), `${file} debe renovar ${dependency}`);
     }
   }
   const html = await read('r1-alpha75/index.html');
   assert.match(html, /editable-catalogue\.css\?v=75\.26-movimiento-taller-001/);
-  assert.ok(html.includes(`./src/boot75.js?v=75.30-ctc`));
+  assert.ok(html.includes(`./src/boot75.js?v=75.31-ctc`));
 });

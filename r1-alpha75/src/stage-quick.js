@@ -1,6 +1,6 @@
 import { ctcAction } from './ctc.js?v=75.28';
 import { supabase } from '../../r1-alpha17/src/supabase.js';
-import { openHotelEditor } from './hotel-editor.js?v=75.28-ctc-001';
+import { openHotelEditor } from './hotel-editor.js?v=75.31-ctc';
 import { usesWorkshopMilestones, workshopMilestoneAction } from './workshop-milestones.js?v=75.26-taller-hitos-001';
 
 const CONFIRM_WINDOW_MS = 5000;

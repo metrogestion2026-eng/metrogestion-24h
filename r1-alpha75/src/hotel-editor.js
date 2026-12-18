@@ -1,3 +1,4 @@
+import { prepararCierreCTC } from './ctc-editor.js?v=75.31-ctc';
 import { ctcErrors } from './ctc.js?v=75.28';
 import { installVehicleCorrection, substituteLabel } from './hotel-vehicle-correction.js?v=75.23-hf25';
 import { bindRecoveryPreview } from './hotel-operational-state.js?v=75.28-ctc-001';
@@ -392,7 +393,15 @@ export async function openHotelEditor(registroId, { onSaved } = {}) {
       status.textContent = 'No se ha guardado: para cambiar de vehículo utiliza «Confirmar rectificación del vehículo» en Identificación. No crees otra parada.';
       return;
     }
-    if (!window.confirm(identityConfirmation(detail.ficha))) {
+    let cierreCTC;
+    try {
+      cierreCTC = !detailResult.data.ficha.retirado_hotel_activo && prepararCierreCTC(detail, detailResult.data.ctc_editor);
+    } catch (error) {
+      status.className = 'hotel-editor-status error';
+      status.textContent = error.message;
+      return;
+    }
+    if (!(cierreCTC ? window.confirm(cierreCTC.mensaje) : window.confirm(identityConfirmation(detail.ficha)))) {
       status.className = 'hotel-editor-status';
       status.textContent = 'Guardado cancelado. No se ha modificado ningún dato.';
       return;
@@ -410,6 +419,7 @@ export async function openHotelEditor(registroId, { onSaved } = {}) {
     const saveRequestId = requestId();
     const timestampPayload = restoreTimestamps(detail,
       alpha72FichaPayload(detail.ficha, detail), stagesPayloadWithCatalogues(detail.etapas));
+    if (cierreCTC) timestampPayload.ficha.confirmacion_ctc = cierreCTC.firmar(timestampPayload.etapas);
     let saveResult;
     try {
       saveResult = await supabase.rpc('guardar_ficha_hotel_edicion_alpha73', {

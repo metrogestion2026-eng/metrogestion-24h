@@ -39,7 +39,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
     await t.test('cold boot loads the published graph and retains the login boundary', async () => {
       await page.goto(server.origin + ENTRY);
       await awaitBoot(page);
-      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.30');
+      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.31');
       assert.equal(await page.locator('#login-view').isVisible(), true);
       assert.equal(await page.locator('#app-view').isVisible(), false);
       // A private mobility Site must not load before an authorized module is opened.
@@ -55,11 +55,11 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         assert.ok(server.calls.some(call => call.path === `/r1-alpha75/src/${file}` && call.query === '?v=75.29-expediente'), file);
       }
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-native.js'
-        && call.query === '?v=75.30-ctc'), 'Hotel loads the corrected owner and lifecycle');
+        && call.query === '?v=75.31-ctc'), 'Hotel loads the corrected owner and lifecycle');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/history-native.js'
-        && call.query === '?v=75.28-ctc-001'), 'history-native.js');
+        && call.query === '?v=75.31-ctc'), 'history-native.js');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/panel-native-hf23.js'
-        && call.query === '?v=75.28-ctc-001'), 'panel-native-hf23.js');
+        && call.query === '?v=75.31-ctc'), 'panel-native-hf23.js');
       assert.ok((await page.evaluate(() => globalThis.__BOOT_AUTH_CALLS__)).includes('getSession'));
       assert.deepEqual(errors, []);
     });
@@ -152,7 +152,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         editorPage.setDefaultTimeout(10000);
         editorPage.on('pageerror', error => errors.push(error.message));
         await editorPage.goto(server.origin + '/__boot/prime');
-        const previousUrl = HOTEL_EDITOR + '?v=75.26-taller-hitos-001';
+        const previousUrl = HOTEL_EDITOR + '?v=75.28-ctc-001';
         server.controls.oldEditor = true;
         const old = await editorPage.evaluate(async url => (await fetch(url, { cache: 'reload' })).text(), previousUrl);
         assert.match(old, /__BOOT_STALE_EDITOR__/);
@@ -165,7 +165,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         await awaitBoot(editorPage);
         assert.equal(await editorPage.evaluate(() => globalThis.__BOOT_STALE_EDITOR__), undefined);
         const loaded = server.calls.filter(call => call.path === HOTEL_EDITOR).slice(before);
-        assert.ok(loaded.some(call => call.query === '?v=75.28-ctc-001'
+        assert.ok(loaded.some(call => call.query === '?v=75.31-ctc'
           && call.sha256 === server.currentEditorSha256 && call.bodyEndedAt),
         'The candidate must retrieve the exact corrected editor through its new graph');
         assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-editor-timestamps.js'
@@ -270,6 +270,23 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         assert.equal(data.resultado,'taller_otro_expediente');
       } finally { await isolated.close(); }
     });
+    await t.test('El cierre de Hotel diferencia cambio y recuperación y conserva una recuperación instantánea', async () => {
+      const probe = await context.newPage();
+      await probe.goto(server.origin + ENTRY);
+      await awaitBoot(probe);
+      const result = await probe.evaluate(async () => {
+        const { prepararCierreCTC } = await import('/r1-alpha75/src/ctc-editor.js?v=75.31-ctc');
+        const fecha = '2026-12-18T12:17';
+        const ficha = {numero_parada:'1',vehiculo_sustituido:'101',vehiculo_reserva:'102'};
+        const etapas = [{id:'a',tipo_etapa:'CTC',nombre:'CTC → 103',estado:'realizada',fecha_real:'2026-12-18T12:16'},
+          {id:'b',version:2,accion_sistema:'recuperar_y_liberar',estado:'realizada',fecha_real:fecha,fecha_inicio_real:fecha,fecha_fin_real:fecha}];
+        const cierre = prepararCierreCTC({ficha,etapas},{pa:'1',saliente:'101',entrante:'103',reserva:'102',matricula:'TEST',etapa_ctc:'a'});
+        return [cierre.firmar(etapas).fin,cierre.mensaje.includes('liberar el 102'),etapas[0].fecha_real];
+      });
+      assert.deepEqual(result,['2026-12-18T12:17',true,'2026-12-18T12:16']);
+      await probe.close();
+    });
+
     await t.test('La situación CTC abre una sola T y guarda el estado Trámite', async () => {
       const probe = await context.newPage();
       await probe.goto(server.origin + ENTRY);
