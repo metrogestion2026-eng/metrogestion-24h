@@ -21,3 +21,36 @@ test('confirmación distingue las tres unidades',()=>{
  assert.match(a.initial,/con 1003 y liberar 1002/);assert.match(a.confirm,/entrega de 1001/);
  assert.equal(a.ctc,ctc);
 });
+
+import { prepararCierreCTC } from '../r1-alpha75/src/ctc-editor.js';
+const contexto={pa:'123',saliente:'1001',reserva:'1002',entrante:'1003',matricula:'TEST',etapa_ctc:'c'};
+const hora='2026-12-18T12:17';
+const ejemplo=()=>({ficha:{...ficha,numero_parada:'123'},etapas:[
+  {...t,id:'c',estado:'realizada',fecha_real:'2026-12-18T12:16'},
+  {...rec,id:'r',version:4,estado:'realizada',fecha_inicio_real:hora,fecha_fin_real:hora,fecha_real:hora}
+]});
+test('recuperación inmediata conserva las dos horas y la versión',()=>{
+ const d=ejemplo(), plan=prepararCierreCTC(d,contexto);
+ for(const valor of ['1001','1002','1003','TEST','18/12/2026 12:17']) assert.ok(plan.mensaje.includes(valor));
+ const envio=plan.firmar(d.etapas);
+ assert.equal(envio.inicio,hora);assert.equal(envio.fin,hora);assert.equal(envio.realizada,hora);
+ assert.equal(envio.version,4);assert.equal(d.etapas[0].fecha_real,'2026-12-18T12:16');
+});
+test('respeta recuperación de varias horas',()=>{
+ const d=ejemplo();d.etapas[1].fecha_real=d.etapas[1].fecha_fin_real='2026-12-18T21:00';
+ assert.match(prepararCierreCTC(d,contexto).mensaje,/21:00/);
+});
+for (const campo of ['saliente','reserva','entrante','pa','etapa_ctc']) test('frena cambio de '+campo,()=>{
+ assert.throws(()=>prepararCierreCTC(ejemplo(),{...contexto,[campo]:'otro'}));
+});
+for(const campo of ['fecha_inicio_real','fecha_fin_real','fecha_real']) test('requiere '+campo,()=>{
+ const d=ejemplo();d.etapas[1][campo]='';assert.throws(()=>prepararCierreCTC(d,contexto));
+});
+test('frena T pendiente y fecha posterior',()=>{
+ const d=ejemplo();d.etapas[0].estado='en_curso';assert.throws(()=>prepararCierreCTC(d,contexto));
+ d.etapas[0].estado='realizada';d.etapas[0].fecha_real='2026-12-18T13:00';assert.throws(()=>prepararCierreCTC(d,contexto));
+});
+test('guardar sin recuperar conserva el flujo existente',()=>{
+ const d=ejemplo();d.etapas[1].estado='pendiente';assert.equal(prepararCierreCTC(d,contexto),null);
+ assert.equal(prepararCierreCTC({ficha,etapas:[rec]},null),null);
+});

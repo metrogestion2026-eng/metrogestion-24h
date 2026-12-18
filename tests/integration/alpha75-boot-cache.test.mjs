@@ -39,7 +39,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
     await t.test('cold boot loads the published graph and retains the login boundary', async () => {
       await page.goto(server.origin + ENTRY);
       await awaitBoot(page);
-      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.30');
+      assert.equal(await page.locator('#app-version').textContent(), 'r1.0.0-alpha.75.31');
       assert.equal(await page.locator('#login-view').isVisible(), true);
       assert.equal(await page.locator('#app-view').isVisible(), false);
       // A private mobility Site must not load before an authorized module is opened.
@@ -55,7 +55,7 @@ test('Alpha75 published index and warm HTTP cache', { timeout: 60000 }, async t 
         assert.ok(server.calls.some(call => call.path === `/r1-alpha75/src/${file}` && call.query === '?v=75.29-expediente'), file);
       }
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/hotel-native.js'
-        && call.query === '?v=75.30-ctc'), 'Hotel loads the corrected owner and lifecycle');
+        && call.query === '?v=75.31-ctc'), 'Hotel loads the corrected owner and lifecycle');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/history-native.js'
         && call.query === '?v=75.28-ctc-001'), 'history-native.js');
       assert.ok(server.calls.some(call => call.path === '/r1-alpha75/src/panel-native-hf23.js'
